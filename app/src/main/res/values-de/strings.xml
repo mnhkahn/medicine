@@ -55,4 +55,6 @@
     <!-- Einnahmeverlauf -->
     <string name="history_status_taken">Eingenommen</string>
     <string name="history_status_not_taken">Nicht eingenommen</string>
+    <string name="notification_taken">Eingenommen</string>
+    <string name="notification_snooze">In 15 Min.</string>
 </resources>

@@ -56,4 +56,6 @@
     <!-- Historique des médicaments -->
     <string name="history_status_taken">Pris</string>
     <string name="history_status_not_taken">Non pris</string>
+    <string name="notification_taken">Pris</string>
+    <string name="notification_snooze">Dans 15 min</string>
 </resources>

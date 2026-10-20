@@ -6,6 +6,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.widget.RemoteViews
+import androidx.core.content.ContextCompat
 import androidx.core.app.NotificationCompat
 import com.cyeam.medicine.R
 import com.cyeam.medicine.ui.MainActivity
@@ -42,6 +44,7 @@ object NotificationHelper {
             putExtra(NotificationActionReceiver.EXTRA_NOTIFICATION_ID, notificationId)
             putExtra(NotificationActionReceiver.EXTRA_MED_ID, notificationId)
             putExtra(NotificationActionReceiver.EXTRA_MED_NAME, medName)
+            putExtra(NotificationActionReceiver.EXTRA_MED_DOSAGE, medDosage)
         }
         val takePendingIntent = PendingIntent.getBroadcast(
             context,
@@ -56,6 +59,7 @@ object NotificationHelper {
             putExtra(NotificationActionReceiver.EXTRA_NOTIFICATION_ID, notificationId)
             putExtra(NotificationActionReceiver.EXTRA_MED_ID, notificationId)
             putExtra(NotificationActionReceiver.EXTRA_MED_NAME, medName)
+            putExtra(NotificationActionReceiver.EXTRA_MED_DOSAGE, medDosage)
         }
         val laterPendingIntent = PendingIntent.getBroadcast(
             context,
@@ -64,21 +68,35 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // 5. 构建通知（核心：setOngoing(true) 禁止滑动清除）
+        // 收起态仅有 48dp 可用：药名/剂量与主操作并排，避免必须展开才能确认。
+        val dosage = medDosage.ifBlank { context.getString(R.string.need_have_medicine) }
+        val compactView = RemoteViews(context.packageName, R.layout.notification_medicine_compact).apply {
+            setTextViewText(R.id.notification_medicine_name, medName)
+            setTextViewText(R.id.notification_medicine_dosage, dosage)
+            setTextViewText(R.id.notification_take, context.getString(R.string.notification_taken))
+            setOnClickPendingIntent(R.id.notification_take, takePendingIntent)
+        }
+        val detailView = RemoteViews(context.packageName, R.layout.notification_medicine_detail).apply {
+            setTextViewText(R.id.notification_medicine_name, medName)
+            setTextViewText(R.id.notification_medicine_dosage, dosage)
+        }
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_lock_lock) // 系统自带图标，避免资源缺失
-            .setContentTitle(context.getString(R.string.need_have_medicine)+":"+medName)
-            .setContentText(context.getString(R.string.item_count)+":"+medDosage)
-            .setPriority(NotificationCompat.PRIORITY_MAX)
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setSmallIcon(R.drawable.ic_medicine_notification)
+            .setColor(ContextCompat.getColor(context, R.color.primary))
+            .setContentTitle(medName)
+            .setContentText(dosage)
+            .setSubText(context.getString(R.string.need_have_medicine))
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomContentView(compactView)
+            .setCustomBigContentView(detailView)
+            .setCustomHeadsUpContentView(detailView)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(openAppPendingIntent)
-            .setAutoCancel(false) // 禁止点击通知自动关闭
-            .setOngoing(true) // 核心：禁止滑动清除
-            .setSound(android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI) // 闹钟铃声
-            .setVibrate(longArrayOf(0, 500, 200, 500)) // 震动
-            // 添加动作按钮
-            .addAction(android.R.drawable.ic_menu_add, context.getString(R.string.had_medicine), takePendingIntent)
-            .addAction(android.R.drawable.ic_menu_recent_history, context.getString(R.string.remind_latar), laterPendingIntent)
+            .setAutoCancel(false)
+            .setOngoing(true)
+            .addAction(R.drawable.ic_medicine_notification, context.getString(R.string.notification_taken), takePendingIntent)
+            .addAction(android.R.drawable.ic_menu_recent_history, context.getString(R.string.notification_snooze), laterPendingIntent)
             .build()
 
         // 6. 发送通知

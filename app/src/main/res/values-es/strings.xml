@@ -55,4 +55,6 @@
     <!-- Historial de medicamentos -->
     <string name="history_status_taken">Tomado</string>
     <string name="history_status_not_taken">No tomado</string>
+    <string name="notification_taken">Tomado</string>
+    <string name="notification_snooze">En 15 min</string>
 </resources>

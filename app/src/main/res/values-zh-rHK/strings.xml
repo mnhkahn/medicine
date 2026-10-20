@@ -54,4 +54,6 @@
     <!-- 服藥記錄 -->
     <string name="history_status_taken">已服藥</string>
     <string name="history_status_not_taken">未服藥</string>
+    <string name="notification_taken">已服用</string>
+    <string name="notification_snooze">15 分鐘後提醒</string>
 </resources>

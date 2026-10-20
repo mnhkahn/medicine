@@ -56,4 +56,6 @@
     <!-- 복용 기록 -->
     <string name="history_status_taken">복용 완료</string>
     <string name="history_status_not_taken">복용하지 않음</string>
+    <string name="notification_taken">복용 완료</string>
+    <string name="notification_snooze">15분 후 알림</string>
 </resources>

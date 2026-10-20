@@ -55,4 +55,6 @@
     <!-- 服用履歴 -->
     <string name="history_status_taken">服用済み</string>
     <string name="history_status_not_taken">未服用</string>
+    <string name="notification_taken">服用済み</string>
+    <string name="notification_snooze">15分後に通知</string>
 </resources>

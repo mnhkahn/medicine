@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="48dp"
+    android:orientation="horizontal" android:gravity="center_vertical">
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent"
+        android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical"
+        android:layout_marginEnd="8dp">
+        <TextView android:id="@+id/notification_medicine_name"
+            style="@style/TextAppearance.Compat.Notification.Title"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/notification_medicine_dosage"
+            style="@style/TextAppearance.Compat.Notification.Line2"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+    <Button android:id="@+id/notification_take"
+        android:layout_width="wrap_content" android:layout_height="48dp"
+        android:minWidth="80dp" android:paddingStart="12dp" android:paddingEnd="12dp"
+        android:background="@drawable/bg_notification_take" android:textColor="@android:color/white"
+        android:textSize="14sp" android:textAllCaps="false" android:maxLines="1"
+        android:text="@string/notification_taken" />
+</LinearLayout>
