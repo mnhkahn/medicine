@@ -8,10 +8,10 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-// 版本号：新增表/改表结构时，版本号+1（当前是3）
+// 版本号：新增表/改表结构时，版本号+1（当前是4）
 @Database(
     entities = [Medicine::class, MedicineRecord::class],
-    version = 3,
+    version = 4,
     exportSchema = true // 开启Schema导出，方便后续迁移
 )
 @TypeConverters(Converters::class)
@@ -48,6 +48,13 @@ abstract class MedicineDatabase : RoomDatabase() {
             }
         }
 
+        // 定义数据库迁移规则（版本3→4，新增type字段区分普通药品与提肛训练）
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE medicines ADD COLUMN type TEXT NOT NULL DEFAULT 'MEDICINE'")
+            }
+        }
+
         @Volatile
         private var INSTANCE: MedicineDatabase? = null
 
@@ -59,7 +66,7 @@ abstract class MedicineDatabase : RoomDatabase() {
                     "cyeam_medicine_db" // 数据库文件名固定，升级不改名
                 )
                     // 关键：添加迁移规则，替代破坏性迁移
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     // 仅当迁移规则缺失时，才允许破坏性迁移（兜底，避免崩溃）
                     .fallbackToDestructiveMigrationOnDowngrade()
                     .allowMainThreadQueries() // 新手友好，正式版可替换为协程

@@ -57,4 +57,51 @@
     <string name="history_status_not_taken">Not taken</string>
     <string name="notification_taken">Taken</string>
     <string name="notification_snooze">In 15 min</string>
+
+    <!-- Item Type & Kegel Training -->
+    <string name="type_medicine">Medicine</string>
+    <string name="type_kegel">Kegel</string>
+    <string name="kegel_default_name">Daily Kegel Training</string>
+    <string name="kegel_default_dosage">50 reps (5 sets × 10)</string>
+    <string name="kegel_name_hint">Training Name (e.g. Daily Kegel Training)</string>
+    <string name="kegel_dosage_hint">Target (e.g. 50 reps, 5 sets × 10)</string>
+    <string name="kegel_item_target">Target</string>
+    <string name="kegel_notification_subtitle">Time for your Kegel exercise</string>
+    <string name="kegel_notification_start">Start</string>
+
+    <!-- Kegel Exercise Screen -->
+    <string name="kegel_title_default">Kegel Rhythm Guide</string>
+    <string name="kegel_difficulty_beginner">Beginner</string>
+    <string name="kegel_difficulty_standard">Standard</string>
+    <string name="kegel_difficulty_advanced">Advanced</string>
+    <string name="kegel_note_slow_label">HOLD</string>
+    <string name="kegel_note_fast_label">PULSE</string>
+    <string name="kegel_rest_band_label">Set Rest</string>
+    <string name="kegel_set_progress">Set %1$d/%2$d · %3$s</string>
+    <string name="kegel_set_type_slow">Slow Hold</string>
+    <string name="kegel_set_type_fast">Fast Pulse</string>
+    <string name="kegel_reps_progress">%1$d / %2$d</string>
+    <string name="kegel_action_idle">Tap Start · Follow the falling bars</string>
+    <string name="kegel_action_prep">Get Ready %.1fs</string>
+    <string name="kegel_action_hold_slow">Hold Firm %.1fs</string>
+    <string name="kegel_action_hold_fast">Quick Lift</string>
+    <string name="kegel_action_relax">Fully Relax · Inhale</string>
+    <string name="kegel_action_rest">Rest %ds</string>
+    <string name="kegel_action_cooldown">Deep Breath Cooldown %ds</string>
+    <string name="kegel_action_completed">50 Reps Completed!</string>
+    <string name="kegel_cue_breath">Exhale to lift, inhale to release. Never hold your breath.</string>
+    <string name="kegel_cue_posture">Soft belly, relaxed glutes, still thighs.</string>
+    <string name="kegel_cue_focus">Long bars = slow hold, short blocks = quick pulse, gaps = full relax.</string>
+    <string name="kegel_btn_start">Start</string>
+    <string name="kegel_btn_pause">Pause</string>
+    <string name="kegel_btn_resume">Resume</string>
+    <string name="kegel_btn_restart">Restart</string>
+    <string name="kegel_btn_reset">Reset</string>
+    <string name="kegel_toggle_vibrate_on">Vibrate On</string>
+    <string name="kegel_toggle_vibrate_off">Vibrate Off</string>
+    <string name="kegel_toggle_sound_on">Sound On</string>
+    <string name="kegel_toggle_sound_off">Sound Off</string>
+    <string name="kegel_guide_title">Kegel Training Guide &amp; Safety</string>
+    <string name="kegel_guide_content">[Protocol]\n50 reps (5 sets × 10), alternating 30 slow holds and 20 fast pulses.\n\n[Breathing]\nExhale as you lift, inhale as you relax. Never hold your breath.\n\n[Avoid Compensation]\nKeep belly soft, glutes relaxed, and thighs still.\n\n[Safety]\n• Pause during acute hemorrhoid flare-ups, severe anal fissure spasm, or early post-surgery recovery.\n• Empty your bladder before training; never practice by stopping urine mid-stream.</string>
+    <string name="kegel_toast_record_saved">50 Kegel reps completed and logged!</string>
 </resources>

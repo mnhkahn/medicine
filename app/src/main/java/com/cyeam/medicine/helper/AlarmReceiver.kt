@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.PowerManager
 import android.util.Log
 import com.cyeam.medicine.data.MedicineDatabase
+import com.cyeam.medicine.data.MedicineType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -28,16 +29,19 @@ class AlarmReceiver : BroadcastReceiver() {
         val medId = intent.getIntExtra(AlarmHelper.EXTRA_MED_ID, -1)
         val medName = intent.getStringExtra(AlarmHelper.EXTRA_MED_NAME) ?: "药品"
         val medDosage = intent.getStringExtra(AlarmHelper.EXTRA_MED_DOSAGE) ?: ""
+        val medType = runCatching {
+            MedicineType.valueOf(intent.getStringExtra(AlarmHelper.EXTRA_MED_TYPE).orEmpty())
+        }.getOrDefault(MedicineType.MEDICINE)
 
         if (medId == -1) {
             Log.e(TAG, "闹钟触发失败：药品ID为空")
             wakeLock.release()
             return
         }
-        Log.i(TAG, "当前触发药品：ID=$medId，名称=$medName")
+        Log.i(TAG, "当前触发药品：ID=$medId，名称=$medName，类型=$medType")
 
-        // 3. 显示不可清除的服药通知
-        NotificationHelper.showUnDismissibleNotification(context, medId, medName, medDosage)
+        // 3. 显示不可清除的提醒通知
+        NotificationHelper.showUnDismissibleNotification(context, medId, medName, medDosage, medType)
 
         // 4. 【核心续期】异步设置次日闹钟，确保每日重复
         CoroutineScope(Dispatchers.IO).launch {

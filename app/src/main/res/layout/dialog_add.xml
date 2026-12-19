@@ -5,6 +5,29 @@
     android:orientation="vertical"
     android:padding="24dp">
 
+    <RadioGroup
+        android:id="@+id/rgMedicineType"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:orientation="horizontal">
+
+        <RadioButton
+            android:id="@+id/rbTypeMedicine"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:checked="true"
+            android:text="@string/type_medicine" />
+
+        <RadioButton
+            android:id="@+id/rbTypeKegel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/type_kegel" />
+    </RadioGroup>
+
     <EditText
         android:id="@+id/etName"
         android:layout_width="match_parent"

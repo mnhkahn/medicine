@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Button
 import android.widget.EditText
+import android.widget.RadioGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -29,7 +30,9 @@ import com.cyeam.medicine.data.CycleType
 import com.cyeam.medicine.data.Medicine
 import com.cyeam.medicine.data.MedicineDatabase
 import com.cyeam.medicine.data.MedicineRecord
+import com.cyeam.medicine.data.MedicineType
 import com.cyeam.medicine.helper.AlarmHelper
+import com.cyeam.medicine.kegel.KegelExerciseActivity
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -67,7 +70,19 @@ class MainActivity : AppCompatActivity() {
 
         adapter = MedicineAdapter(
             onDeleteClick = { medicine -> deleteMedicine(medicine) },
-            onItemClick = { medicine -> showMedicineConfirmDialog(medicine) }
+            onItemClick = { medicine ->
+                if (medicine.type == MedicineType.KEGEL) {
+                    startActivity(
+                        KegelExerciseActivity.createIntent(
+                            context = this,
+                            medId = medicine.id,
+                            medName = medicine.name
+                        )
+                    )
+                } else {
+                    showMedicineConfirmDialog(medicine)
+                }
+            }
         )
         rv.adapter = adapter
         rv.layoutManager = LinearLayoutManager(this)
@@ -161,6 +176,7 @@ class MainActivity : AppCompatActivity() {
             .setCancelable(true)
             .create()
 
+        val rgMedicineType = dialogView.findViewById<RadioGroup>(R.id.rgMedicineType)
         val etName = dialogView.findViewById<EditText>(R.id.etName)
         val etDosage = dialogView.findViewById<EditText>(R.id.etDosage)
         val btnTime = dialogView.findViewById<Button>(R.id.btnTime)
@@ -168,10 +184,38 @@ class MainActivity : AppCompatActivity() {
         val btnCycleType = dialogView.findViewById<Button>(R.id.btnCycleType)
         val btnSave = dialogView.findViewById<Button>(R.id.btnSave)
 
+        var selectedType = MedicineType.MEDICINE
         var selectedHour = 8
         var selectedMinute = 0
         var selectedStartDate = Calendar.getInstance().timeInMillis // 默认今天
         var selectedCycleType = CycleType.DAILY // 默认每天
+
+        val kegelDefaultName = getString(R.string.kegel_default_name)
+        val kegelDefaultDosage = getString(R.string.kegel_default_dosage)
+
+        rgMedicineType.setOnCheckedChangeListener { _, checkedId ->
+            if (checkedId == R.id.rbTypeKegel) {
+                selectedType = MedicineType.KEGEL
+                etName.hint = getString(R.string.kegel_name_hint)
+                etDosage.hint = getString(R.string.kegel_dosage_hint)
+                if (etName.text.toString().trim().isEmpty()) {
+                    etName.setText(kegelDefaultName)
+                }
+                if (etDosage.text.toString().trim().isEmpty()) {
+                    etDosage.setText(kegelDefaultDosage)
+                }
+            } else {
+                selectedType = MedicineType.MEDICINE
+                etName.hint = getString(R.string.add_item_name_hint)
+                etDosage.hint = getString(R.string.add_item_count_hit)
+                if (etName.text.toString().trim() == kegelDefaultName) {
+                    etName.setText("")
+                }
+                if (etDosage.text.toString().trim() == kegelDefaultDosage) {
+                    etDosage.setText("")
+                }
+            }
+        }
         
         // 初始化按钮文本（使用多语言）
         val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.getDefault())
@@ -238,7 +282,7 @@ class MainActivity : AppCompatActivity() {
             val dosage = etDosage.text.toString().trim()
 
             if (name.isEmpty()) {
-                Toast.makeText(this, "请输入药品名称", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.toast_input_medicine_name), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -249,7 +293,8 @@ class MainActivity : AppCompatActivity() {
                     timeHour = selectedHour,
                     timeMinute = selectedMinute,
                     startDate = selectedStartDate,
-                    cycleType = selectedCycleType
+                    cycleType = selectedCycleType,
+                    type = selectedType
                 )
                 val medId = db.medicineDao().insert(medicine)
                 val newMedicine = medicine.copy(id = medId.toInt())

@@ -12,6 +12,7 @@ import android.os.SystemClock
 import android.util.Log
 import com.cyeam.medicine.data.MedicineDatabase
 import com.cyeam.medicine.data.MedicineRecord
+import com.cyeam.medicine.data.MedicineType
 import com.google.firebase.analytics.FirebaseAnalytics
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +27,23 @@ class NotificationActionReceiver : BroadcastReceiver() {
         const val EXTRA_MED_ID = "MED_ID"
         const val EXTRA_MED_NAME = "MED_NAME"
         const val EXTRA_MED_DOSAGE = "MED_DOSAGE"
+        const val EXTRA_MED_TYPE = "MED_TYPE"
         private const val TAG = "NotificationAction"
+
+        fun cancelSnooze(context: Context, notificationId: Int) {
+            if (notificationId <= 0) return
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val reminder = Intent(context, NotificationActionReceiver::class.java).apply {
+                action = ACTION_SNOOZED
+            }
+            val pendingIntent = PendingIntent.getBroadcast(
+                context,
+                notificationId,
+                reminder,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            alarmManager.cancel(pendingIntent)
+        }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -34,6 +51,9 @@ class NotificationActionReceiver : BroadcastReceiver() {
         val medId = intent.getIntExtra(EXTRA_MED_ID, 0)
         val medName = intent.getStringExtra(EXTRA_MED_NAME) ?: ""
         val medDosage = intent.getStringExtra(EXTRA_MED_DOSAGE) ?: ""
+        val medType = runCatching {
+            MedicineType.valueOf(intent.getStringExtra(EXTRA_MED_TYPE).orEmpty())
+        }.getOrDefault(MedicineType.MEDICINE)
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
@@ -79,7 +99,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 logAction(context, "medicine_reminder_snoozed")
             }
             ACTION_SNOOZED -> NotificationHelper.showUnDismissibleNotification(
-                context, notificationId, medName, medDosage
+                context, notificationId, medName, medDosage, medType
             )
         }
     }

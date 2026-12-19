@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.cyeam.medicine.R
 import com.cyeam.medicine.data.Medicine
+import com.cyeam.medicine.data.MedicineType
 
 class MedicineAdapter(
     private val onDeleteClick: (Medicine) -> Unit,
@@ -18,6 +19,7 @@ class MedicineAdapter(
 
     inner class MedicineViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val tvName: TextView = itemView.findViewById(R.id.tvName)
+        val tvTypeBadge: TextView = itemView.findViewById(R.id.tvTypeBadge)
         val tvDosage: TextView = itemView.findViewById(R.id.tvDosage)
         val tvTime: TextView = itemView.findViewById(R.id.tvTime)
         val btnDelete: ImageButton = itemView.findViewById(R.id.btnDelete)
@@ -30,8 +32,11 @@ class MedicineAdapter(
 
     override fun onBindViewHolder(holder: MedicineViewHolder, position: Int) {
         val medicine = getItem(position)
+        val context = holder.itemView.context
         holder.tvName.text = medicine.name
-        val dosageLabel = holder.itemView.context.getString(R.string.item_count)
+        val isKegel = medicine.type == MedicineType.KEGEL
+        holder.tvTypeBadge.visibility = if (isKegel) View.VISIBLE else View.GONE
+        val dosageLabel = context.getString(if (isKegel) R.string.kegel_item_target else R.string.item_count)
         holder.tvDosage.text = "$dosageLabel: ${medicine.dosage}"
         holder.tvTime.text = String.format("%02d:%02d", medicine.timeHour, medicine.timeMinute)
         holder.btnDelete.setOnClickListener { onDeleteClick(medicine) }

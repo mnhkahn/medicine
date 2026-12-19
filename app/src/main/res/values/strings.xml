@@ -56,4 +56,51 @@
     <string name="check_for_updates">检查更新</string>
     <string name="notification_taken">已服用</string>
     <string name="notification_snooze">15 分钟后提醒</string>
+
+    <!-- 提醒类型与提肛训练 -->
+    <string name="type_medicine">普通药品</string>
+    <string name="type_kegel">提肛</string>
+    <string name="kegel_default_name">每日提肛练习</string>
+    <string name="kegel_default_dosage">50次（5组×10次）</string>
+    <string name="kegel_name_hint">训练名称（如：每日提肛练习）</string>
+    <string name="kegel_dosage_hint">目标（如：50次（5组×10次））</string>
+    <string name="kegel_item_target">目标</string>
+    <string name="kegel_notification_subtitle">该做提肛练习了</string>
+    <string name="kegel_notification_start">开始练习</string>
+
+    <!-- 提肛跟练页面 -->
+    <string name="kegel_title_default">科学提肛跟练</string>
+    <string name="kegel_difficulty_beginner">新手</string>
+    <string name="kegel_difficulty_standard">标准</string>
+    <string name="kegel_difficulty_advanced">进阶</string>
+    <string name="kegel_note_slow_label">重提</string>
+    <string name="kegel_note_fast_label">轻提</string>
+    <string name="kegel_rest_band_label">组间休息</string>
+    <string name="kegel_set_progress">第 %1$d/%2$d 组 · %3$s</string>
+    <string name="kegel_set_type_slow">慢肌重提</string>
+    <string name="kegel_set_type_fast">快肌轻提</string>
+    <string name="kegel_reps_progress">%1$d / %2$d 次</string>
+    <string name="kegel_action_idle">点击开始 · 跟随下落光条</string>
+    <string name="kegel_action_prep">准备开始 %.1fs</string>
+    <string name="kegel_action_hold_slow">重提稳住 %.1fs</string>
+    <string name="kegel_action_hold_fast">轻快上提</string>
+    <string name="kegel_action_relax">彻底松开 · 吸气</string>
+    <string name="kegel_action_rest">组间休息 %ds</string>
+    <string name="kegel_action_cooldown">深呼吸放松 %ds</string>
+    <string name="kegel_action_completed">恭喜完成 50 次提肛打卡！</string>
+    <string name="kegel_cue_breath">呼气上提，吸气松开，全程不憋气</string>
+    <string name="kegel_cue_posture">肚子软、屁股松、大腿不动</string>
+    <string name="kegel_cue_focus">长条重提稳住，短块轻快收放，留白彻底放松</string>
+    <string name="kegel_btn_start">开始练习</string>
+    <string name="kegel_btn_pause">暂停</string>
+    <string name="kegel_btn_resume">继续</string>
+    <string name="kegel_btn_restart">再练一次</string>
+    <string name="kegel_btn_reset">重置</string>
+    <string name="kegel_toggle_vibrate_on">震动开</string>
+    <string name="kegel_toggle_vibrate_off">震动关</string>
+    <string name="kegel_toggle_sound_on">音效开</string>
+    <string name="kegel_toggle_sound_off">音效关</string>
+    <string name="kegel_guide_title">科学提肛要点与安全提示</string>
+    <string name="kegel_guide_content">【标准处方】\n共 50 次（5 组 × 10 次），慢肌重提（30次）与快肌轻提（20次）交错编排。\n\n【呼吸口诀】\n呼气上提，吸气松开，全程不憋气。\n\n【三不代偿】\n肚子软、屁股松、大腿不动，仅向上向内收提盆底肌。\n\n【安全禁忌】\n• 痔疮急性发作期、严重肛裂痉挛期、术后早期请暂停练习。\n• 练习前先排空膀胱，切勿在小便中途憋尿练习。</string>
+    <string name="kegel_toast_record_saved">已完成 50 次提肛练习并自动打卡！</string>
 </resources>

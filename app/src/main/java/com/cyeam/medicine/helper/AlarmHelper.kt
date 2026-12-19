@@ -19,6 +19,7 @@ object AlarmHelper {
     const val EXTRA_MED_ID = "MED_ID"
     const val EXTRA_MED_NAME = "MED_NAME"
     const val EXTRA_MED_DOSAGE = "MED_DOSAGE"
+    const val EXTRA_MED_TYPE = "MED_TYPE"
 
     // 【核心1】初始化所有药品的闹钟（APP启动/手机重启时调用）
     fun initAllAlarms(context: Context) {
@@ -40,6 +41,7 @@ object AlarmHelper {
             putExtra(EXTRA_MED_ID, medicine.id)
             putExtra(EXTRA_MED_NAME, medicine.name)
             putExtra(EXTRA_MED_DOSAGE, medicine.dosage)
+            putExtra(EXTRA_MED_TYPE, medicine.type.name)
         }
 
         // 用药品ID作为唯一请求码，避免闹钟互相覆盖
