@@ -5,6 +5,7 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 
 @Dao
 interface MedicineDao {
@@ -20,9 +21,12 @@ interface MedicineDao {
     @Query("SELECT * FROM medicines WHERE id = :medId LIMIT 1")
     fun getMedicineById(medId: Int): Medicine?
 
-    // 原有插入/删除方法
+    // 原有插入/更新/删除方法
     @Insert
     fun insert(medicine: Medicine): Long
+
+    @Update
+    fun update(medicine: Medicine): Int
 
     @Delete
     fun delete(medicine: Medicine): Int

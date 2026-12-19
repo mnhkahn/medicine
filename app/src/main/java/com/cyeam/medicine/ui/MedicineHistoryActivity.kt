@@ -1,11 +1,14 @@
 package com.cyeam.medicine.ui
 
 import android.os.Bundle
-import android.view.LayoutInflater // 新增：导入LayoutInflater
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
@@ -16,7 +19,9 @@ import com.cyeam.medicine.R
 import com.cyeam.medicine.data.MedicineDatabase
 import com.cyeam.medicine.data.MedicineRecord
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 class MedicineHistoryActivity : AppCompatActivity() {
 
@@ -27,10 +32,15 @@ class MedicineHistoryActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_history)
+        configureSystemBars()
 
-        supportActionBar?.title = getString(R.string.main_view_history)
+        findViewById<ImageButton>(R.id.btnBack).setOnClickListener { finish() }
 
         val rv = findViewById<RecyclerView>(R.id.rv_history)
+        val tvStatTotal = findViewById<TextView>(R.id.tvStatTotal)
+        val tvStatToday = findViewById<TextView>(R.id.tvStatToday)
+        val tvHistoryEmpty = findViewById<TextView>(R.id.tvHistoryEmpty)
+
         adapter = RecordAdapter()
         rv.adapter = adapter
         rv.layoutManager = LinearLayoutManager(this)
@@ -42,17 +52,46 @@ class MedicineHistoryActivity : AppCompatActivity() {
 
         viewModel.records.observe(this) { list ->
             adapter.submitList(list)
+            val completedList = list.filter { it.isCompleted }
+            val startOfToday = startOfTodayMillis()
+            val todayCount = completedList.count { it.takeTime >= startOfToday }
+
+            tvStatTotal.text = getString(R.string.history_unit_times, completedList.size)
+            tvStatToday.text = getString(R.string.history_unit_times, todayCount)
+
+            val isEmpty = list.isEmpty()
+            tvHistoryEmpty.visibility = if (isEmpty) View.VISIBLE else View.GONE
+            rv.visibility = if (isEmpty) View.GONE else View.VISIBLE
         }
+    }
+
+    private fun configureSystemBars() {
+        window.statusBarColor = ContextCompat.getColor(this, R.color.bg_primary)
+        window.navigationBarColor = ContextCompat.getColor(this, R.color.bg_secondary)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
+    }
+
+    private fun startOfTodayMillis(): Long {
+        return Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
     }
 }
 
-// 适配器（修正 layoutInflater 引用问题）
 class RecordAdapter : ListAdapter<MedicineRecord, RecordAdapter.VH>(
     object : DiffUtil.ItemCallback<MedicineRecord>() {
         override fun areItemsTheSame(old: MedicineRecord, new: MedicineRecord) = old.id == new.id
         override fun areContentsTheSame(old: MedicineRecord, new: MedicineRecord) = old == new
     }
 ) {
+    private val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+
     inner class VH(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val name: TextView = itemView.findViewById(R.id.tv_name)
         val time: TextView = itemView.findViewById(R.id.tv_time)
@@ -60,30 +99,27 @@ class RecordAdapter : ListAdapter<MedicineRecord, RecordAdapter.VH>(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-        // 关键修正：通过 parent.context 获取 LayoutInflater
-        val inflater = LayoutInflater.from(parent.context)
-        val view = inflater.inflate(R.layout.item_record, parent, false)
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_record, parent, false)
         return VH(view)
     }
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = getItem(position)
-        holder.name.text = "${holder.itemView.context.getString(R.string.item_name)}：${item.medicineName}"
-        holder.time.text = "${holder.itemView.context.getString(R.string.time_label)}：${formatTime(item.takeTime)}"
-        holder.status.text = if (item.isCompleted) 
-            holder.itemView.context.getString(R.string.history_status_taken) 
-        else 
-            holder.itemView.context.getString(R.string.history_status_not_taken)
-    }
-
-    // 时间戳 → 格式化时间
-    private fun formatTime(time: Long): String {
-        val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
-        return sdf.format(Date(time))
+        val context = holder.itemView.context
+        holder.name.text = item.medicineName
+        holder.time.text = formatter.format(Date(item.takeTime))
+        if (item.isCompleted) {
+            holder.status.text = context.getString(R.string.history_status_done)
+            holder.status.setBackgroundResource(R.drawable.bg_pill_done)
+            holder.status.setTextColor(ContextCompat.getColor(context, R.color.accent_done))
+        } else {
+            holder.status.text = context.getString(R.string.history_status_not_taken)
+            holder.status.setBackgroundResource(R.drawable.bg_pill_cycle)
+            holder.status.setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+        }
     }
 }
 
-// ViewModel
 class HistoryViewModel(val db: MedicineDatabase) : ViewModel() {
     val records = db.recordDao().getAllRecords()
 }

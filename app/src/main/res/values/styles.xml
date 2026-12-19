@@ -1,11 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 定义 AndroidManifest 中引用的 Theme.Medicine 主题 -->
-    <style name="Theme.Medicine" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- 基础主题配置 -->
-        <item name="colorPrimary">@android:color/holo_blue_dark</item>
-        <item name="colorPrimaryVariant">@android:color/holo_blue_light</item>
-        <item name="colorOnPrimary">@android:color/white</item>
-        <item name="colorAccent">@android:color/holo_green_light</item>
+    <!-- 统一深岩灰现代主题，与提肛跟练页面视觉语言一致 -->
+    <style name="Theme.Medicine" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="colorPrimary">@color/accent_medicine</item>
+        <item name="colorPrimaryVariant">@color/bg_primary</item>
+        <item name="colorOnPrimary">@color/bg_primary</item>
+        <item name="colorSecondary">@color/accent_kegel</item>
+        <item name="colorSecondaryVariant">@color/accent_kegel</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSurface">@color/card_surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="android:colorBackground">@color/bg_primary</item>
+        <item name="android:windowBackground">@color/bg_primary</item>
+        <item name="android:statusBarColor">@color/bg_primary</item>
+        <item name="android:navigationBarColor">@color/bg_secondary</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Medicine.BottomSheet</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.Medicine.AlertDialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Medicine.AlertDialog</item>
+    </style>
+
+    <style name="ThemeOverlay.Medicine.BottomSheet" parent="ThemeOverlay.MaterialComponents.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Medicine.BottomSheet</item>
+        <item name="colorPrimary">@color/accent_medicine</item>
+        <item name="colorSurface">@color/bg_secondary</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:navigationBarColor">@color/bg_secondary</item>
+    </style>
+
+    <style name="Widget.Medicine.BottomSheet" parent="Widget.MaterialComponents.BottomSheet.Modal">
+        <item name="android:background">@android:color/transparent</item>
+    </style>
+
+    <style name="ThemeOverlay.Medicine.AlertDialog" parent="ThemeOverlay.MaterialComponents.Dialog.Alert">
+        <item name="colorPrimary">@color/accent_medicine</item>
+        <item name="colorSurface">@color/card_surface</item>
+        <item name="android:colorBackgroundFloating">@color/card_surface</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+    </style>
+
+    <style name="Widget.Medicine.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/card_surface</item>
+        <item name="boxStrokeColor">@color/card_stroke</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="hintTextColor">@color/text_secondary</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
     </style>
 </resources>
