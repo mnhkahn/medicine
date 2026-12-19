@@ -40,6 +40,7 @@ import com.cyeam.medicine.data.MedicineRecord
 import com.cyeam.medicine.data.MedicineType
 import com.cyeam.medicine.helper.AlarmHelper
 import com.cyeam.medicine.helper.NotificationActionReceiver
+import com.cyeam.medicine.helper.ReminderScheduleHelper
 import com.cyeam.medicine.kegel.KegelExerciseActivity
 import com.cyeam.medicine.update.AppUpdateViewModel
 import com.cyeam.medicine.update.UpdateStage
@@ -258,8 +259,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderDashboard() {
-        val totalCount = allMedicines.size
-        val doneCount = allMedicines.count { it.id in completedTodayIds }
+        val now = System.currentTimeMillis()
+        val todayDueMedicines = allMedicines.filter { ReminderScheduleHelper.isScheduledForToday(it, now) }
+        val totalCount = todayDueMedicines.size
+        val doneCount = todayDueMedicines.count { it.id in completedTodayIds }
 
         if (totalCount == 0) {
             tvDashboardTitle.text = getString(R.string.dashboard_today_title)
@@ -283,7 +286,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         // 计算最近一次即将到来的提醒
-        val now = System.currentTimeMillis()
         val nextPair = allMedicines
             .map { med -> med to calculateNextReminderTime(med, now) }
             .filter { it.second > now }
@@ -748,22 +750,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun calculateNextReminderTime(medicine: Medicine, currentTime: Long): Long {
-        val reminderCalendar = Calendar.getInstance().apply {
-            timeInMillis = medicine.startDate
-            set(Calendar.HOUR_OF_DAY, medicine.timeHour)
-            set(Calendar.MINUTE, medicine.timeMinute)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        while (reminderCalendar.timeInMillis <= currentTime) {
-            when (medicine.cycleType) {
-                CycleType.DAILY -> reminderCalendar.add(Calendar.DAY_OF_YEAR, 1)
-                CycleType.WEEKLY -> reminderCalendar.add(Calendar.WEEK_OF_YEAR, 1)
-                CycleType.MONTHLY -> reminderCalendar.add(Calendar.MONTH, 1)
-                CycleType.YEARLY -> reminderCalendar.add(Calendar.YEAR, 1)
-            }
-        }
-        return reminderCalendar.timeInMillis
+        return ReminderScheduleHelper.calculateNextReminderTime(medicine, currentTime)
     }
 
     private fun checkAndRequestPermissions() {
