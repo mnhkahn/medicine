@@ -21,8 +21,14 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowInsetsControllerCompat
 import com.cyeam.medicine.R
+import com.cyeam.medicine.data.ExerciseRecord
 import com.cyeam.medicine.data.MedicineDatabase
 import com.cyeam.medicine.data.MedicineRecord
+import com.cyeam.medicine.health.HealthSyncActivity
+import com.cyeam.medicine.health.HealthSyncManager
+import com.cyeam.medicine.health.HealthConnectProvider
+import com.cyeam.medicine.health.HealthProviderId
+import com.cyeam.medicine.health.HealthSyncSettings
 import com.cyeam.medicine.helper.NotificationActionReceiver
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +47,7 @@ class KegelExerciseActivity : AppCompatActivity() {
         private const val STATE_ELAPSED_MS = "state_elapsed_ms"
         private const val STATE_DIFFICULTY = "state_difficulty"
         private const val STATE_RECORD_SAVED = "state_record_saved"
+        private const val STATE_STARTED_AT = "state_started_at"
         private const val STATE_VIBRATE = "state_vibrate"
         private const val STATE_SOUND = "state_sound"
 
@@ -86,6 +93,7 @@ class KegelExerciseActivity : AppCompatActivity() {
     private var lastPhase: KegelPhase = KegelPhase.IDLE
     private var lastActiveNoteId: Int = -1
     private var recordSaved: Boolean = false
+    private var sessionStartedAtMs: Long = 0L
 
     private var vibrateEnabled: Boolean = true
     private var soundEnabled: Boolean = true
@@ -131,6 +139,7 @@ class KegelExerciseActivity : AppCompatActivity() {
             elapsedMs = savedInstanceState.getLong(STATE_ELAPSED_MS, 0L)
                 .coerceIn(0L, timeline.totalDurationMs)
             recordSaved = savedInstanceState.getBoolean(STATE_RECORD_SAVED, false)
+            sessionStartedAtMs = savedInstanceState.getLong(STATE_STARTED_AT, 0L)
             vibrateEnabled = savedInstanceState.getBoolean(STATE_VIBRATE, true)
             soundEnabled = savedInstanceState.getBoolean(STATE_SOUND, true)
         }
@@ -254,6 +263,7 @@ class KegelExerciseActivity : AppCompatActivity() {
 
     private fun startTraining() {
         if (isRunning) return
+        if (elapsedMs == 0L) sessionStartedAtMs = System.currentTimeMillis()
         isRunning = true
         sessionStartRealtimeMs = SystemClock.elapsedRealtime() - elapsedMs
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -280,6 +290,7 @@ class KegelExerciseActivity : AppCompatActivity() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         elapsedMs = 0L
         recordSaved = false
+        sessionStartedAtMs = 0L
         val initialState = timeline.evaluate(0L, isStarted = false)
         lastPhase = initialState.phase
         lastActiveNoteId = -1
@@ -295,6 +306,27 @@ class KegelExerciseActivity : AppCompatActivity() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         updateControls()
         saveCompletionRecordIfNeeded()
+        showHealthSyncPromptIfNeeded()
+    }
+
+    private fun showHealthSyncPromptIfNeeded() {
+        val preferences = getSharedPreferences("health_sync", Context.MODE_PRIVATE)
+        if (preferences.getBoolean("onboarding_shown", false)) return
+        if (HealthSyncSettings(this).isEnabled(HealthProviderId.HEALTH_CONNECT)) return
+        if (!HealthConnectProvider.isAvailable(this)) return
+
+        preferences.edit().putBoolean("onboarding_shown", true).apply()
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.health_sync_prompt_title))
+            .setMessage(getString(R.string.health_sync_prompt_message))
+            .setPositiveButton(getString(R.string.health_sync_prompt_connect)) { dialog, _ ->
+                startActivity(Intent(this, HealthSyncActivity::class.java))
+                dialog.dismiss()
+            }
+            .setNegativeButton(getString(R.string.health_sync_prompt_later)) { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
     }
 
     private fun saveCompletionRecordIfNeeded() {
@@ -307,12 +339,26 @@ class KegelExerciseActivity : AppCompatActivity() {
 
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             runCatching {
+                val completedAt = System.currentTimeMillis()
+                val startedAt = sessionStartedAtMs.takeIf { it > 0L }
+                    ?: (completedAt - timeline.totalDurationMs)
                 MedicineDatabase.getDatabase(appContext).recordDao().insertRecord(
                     MedicineRecord(
                         medicineId = recordMedId,
                         medicineName = recordMedName,
-                        takeTime = System.currentTimeMillis(),
+                        takeTime = completedAt,
                         isCompleted = true
+                    )
+                )
+                HealthSyncManager(appContext).saveExercise(
+                    ExerciseRecord(
+                        medicineId = recordMedId,
+                        name = recordMedName,
+                        startedAt = startedAt,
+                        endedAt = completedAt,
+                        activeDurationMs = timeline.totalDurationMs,
+                        difficulty = difficulty.name,
+                        repetitions = KegelProtocol.TOTAL_REPS
                     )
                 )
             }
@@ -546,6 +592,7 @@ class KegelExerciseActivity : AppCompatActivity() {
         outState.putLong(STATE_ELAPSED_MS, elapsedMs)
         outState.putString(STATE_DIFFICULTY, difficulty.name)
         outState.putBoolean(STATE_RECORD_SAVED, recordSaved)
+        outState.putLong(STATE_STARTED_AT, sessionStartedAtMs)
         outState.putBoolean(STATE_VIBRATE, vibrateEnabled)
         outState.putBoolean(STATE_SOUND, soundEnabled)
         super.onSaveInstanceState(outState)

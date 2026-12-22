@@ -12,7 +12,7 @@ plugins {
 
 android {
     namespace = "com.cyeam.medicine"
-    compileSdk = 34
+    compileSdk = 36
 
     // 2. 简化Properties引用（核心修复点：去掉java.util.前缀）
     val localProperties = Properties()
@@ -99,12 +99,14 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
 
     // Room 数据库
-    val roomVersion = "2.4.0"
+    val roomVersion = "2.6.1"
     implementation("androidx.room:room-runtime:$roomVersion")
     kapt("androidx.room:room-compiler:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
 
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.1")
+    implementation("androidx.health.connect:connect-client:1.1.0")
+    implementation("androidx.work:work-runtime-ktx:2.10.3")
 
     // ViewModel & LiveData
     val lifecycleVersion = "2.6.1"

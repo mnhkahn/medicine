@@ -41,6 +41,8 @@ import com.cyeam.medicine.data.MedicineType
 import com.cyeam.medicine.helper.AlarmHelper
 import com.cyeam.medicine.helper.NotificationActionReceiver
 import com.cyeam.medicine.helper.ReminderScheduleHelper
+import com.cyeam.medicine.health.HealthSyncActivity
+import com.cyeam.medicine.health.HealthSyncScheduler
 import com.cyeam.medicine.kegel.KegelExerciseActivity
 import com.cyeam.medicine.update.AppUpdateViewModel
 import com.cyeam.medicine.update.UpdateStage
@@ -138,6 +140,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         AlarmHelper.initAllAlarms(this)
+        HealthSyncScheduler.enqueue(this)
         Log.i(TAG, "===== MainActivity 启动完成 =====")
     }
 
@@ -196,6 +199,9 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.rowNextReminder).setOnClickListener {
             showFutureRemindersBottomSheet()
+        }
+        findViewById<ImageButton>(R.id.btnHealthSync).setOnClickListener {
+            startActivity(Intent(this, HealthSyncActivity::class.java))
         }
         findViewById<ImageButton>(R.id.btnHistory).setOnClickListener {
             startActivity(Intent(this, MedicineHistoryActivity::class.java))

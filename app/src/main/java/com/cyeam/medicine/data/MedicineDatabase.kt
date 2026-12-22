@@ -8,16 +8,17 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-// 版本号：新增表/改表结构时，版本号+1（当前是4）
 @Database(
-    entities = [Medicine::class, MedicineRecord::class],
-    version = 4,
+    entities = [Medicine::class, MedicineRecord::class, ExerciseRecord::class, HealthSyncTask::class],
+    version = 5,
     exportSchema = true // 开启Schema导出，方便后续迁移
 )
 @TypeConverters(Converters::class)
 abstract class MedicineDatabase : RoomDatabase() {
     abstract fun medicineDao(): MedicineDao
     abstract fun recordDao(): RecordDao
+    abstract fun exerciseRecordDao(): ExerciseRecordDao
+    abstract fun healthSyncTaskDao(): HealthSyncTaskDao
 
     companion object {
         // 定义数据库迁移规则（版本1→2，新增MedicineRecord表）
@@ -55,6 +56,42 @@ abstract class MedicineDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `exercise_records` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `uuid` TEXT NOT NULL,
+                        `medicineId` INTEGER NOT NULL,
+                        `name` TEXT NOT NULL,
+                        `startedAt` INTEGER NOT NULL,
+                        `endedAt` INTEGER NOT NULL,
+                        `activeDurationMs` INTEGER NOT NULL,
+                        `difficulty` TEXT NOT NULL,
+                        `repetitions` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_exercise_records_uuid` ON `exercise_records` (`uuid`)")
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `health_sync_tasks` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `exerciseUuid` TEXT NOT NULL,
+                        `provider` TEXT NOT NULL,
+                        `remoteId` TEXT,
+                        `status` TEXT NOT NULL,
+                        `attempts` INTEGER NOT NULL,
+                        `lastError` TEXT,
+                        `updatedAt` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_health_sync_tasks_exerciseUuid_provider` ON `health_sync_tasks` (`exerciseUuid`, `provider`)")
+            }
+        }
+
         @Volatile
         private var INSTANCE: MedicineDatabase? = null
 
@@ -66,7 +103,7 @@ abstract class MedicineDatabase : RoomDatabase() {
                     "cyeam_medicine_db" // 数据库文件名固定，升级不改名
                 )
                     // 关键：添加迁移规则，替代破坏性迁移
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     // 仅当迁移规则缺失时，才允许破坏性迁移（兜底，避免崩溃）
                     .fallbackToDestructiveMigrationOnDowngrade()
                     .allowMainThreadQueries() // 新手友好，正式版可替换为协程
