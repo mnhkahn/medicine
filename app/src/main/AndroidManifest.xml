@@ -21,7 +21,6 @@
 
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
-        <package android:name="com.xiaomi.healthkit" />
     </queries>
 
 

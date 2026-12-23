@@ -4,7 +4,6 @@ import com.cyeam.medicine.data.ExerciseRecord
 
 object HealthProviderId {
     const val HEALTH_CONNECT = "HEALTH_CONNECT"
-    const val XIAOMI = "XIAOMI"
 }
 
 data class MedicationSyncRecord(

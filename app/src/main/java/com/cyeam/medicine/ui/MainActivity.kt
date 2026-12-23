@@ -41,6 +41,7 @@ import com.cyeam.medicine.data.MedicineType
 import com.cyeam.medicine.helper.AlarmHelper
 import com.cyeam.medicine.helper.NotificationActionReceiver
 import com.cyeam.medicine.helper.ReminderScheduleHelper
+import com.cyeam.medicine.health.HealthConnectProvider
 import com.cyeam.medicine.health.HealthSyncActivity
 import com.cyeam.medicine.health.HealthSyncScheduler
 import com.cyeam.medicine.kegel.KegelExerciseActivity
@@ -151,6 +152,8 @@ class MainActivity : AppCompatActivity() {
         }
         updateHeaderDate()
         renderDashboard()
+        findViewById<View>(R.id.btnHealthSync).visibility =
+            if (HealthConnectProvider.isAvailable(this)) View.VISIBLE else View.GONE
     }
 
     private fun configureSystemBars() {

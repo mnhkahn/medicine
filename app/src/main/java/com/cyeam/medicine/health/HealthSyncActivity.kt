@@ -1,8 +1,5 @@
 package com.cyeam.medicine.health
 
-import android.content.Intent
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageButton
@@ -70,12 +67,9 @@ class HealthSyncActivity : AppCompatActivity() {
                     else -> R.string.health_sync_permission_required
                 }
             )
+            connectButton.visibility = if (available) View.VISIBLE else View.GONE
             connectButton.text = getString(
-                when {
-                    enabled && granted -> R.string.health_sync_disable
-                    !available -> R.string.health_sync_install
-                    else -> R.string.health_sync_enable
-                }
+                if (enabled && granted) R.string.health_sync_disable else R.string.health_sync_enable
             )
             retryButton.visibility = if (enabled && granted) View.VISIBLE else View.GONE
         }
@@ -83,14 +77,11 @@ class HealthSyncActivity : AppCompatActivity() {
 
     private fun onHealthConnectClicked() {
         lifecycleScope.launch {
+            if (!HealthConnectProvider.isAvailable(this@HealthSyncActivity)) return@launch
             val enabled = settings.isEnabled(HealthProviderId.HEALTH_CONNECT)
             if (enabled && HealthConnectProvider.hasPermissions(this@HealthSyncActivity)) {
                 manager.disableProvider(HealthProviderId.HEALTH_CONNECT)
                 renderState()
-                return@launch
-            }
-            if (!HealthConnectProvider.isAvailable(this@HealthSyncActivity)) {
-                openHealthConnectInstall()
                 return@launch
             }
             if (HealthConnectProvider.hasPermissions(this@HealthSyncActivity)) {
@@ -99,20 +90,6 @@ class HealthSyncActivity : AppCompatActivity() {
             } else {
                 permissionRequest.launch(HealthConnectProvider.PERMISSIONS)
             }
-        }
-    }
-
-    private fun openHealthConnectInstall() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            Toast.makeText(this, R.string.health_sync_enable_system, Toast.LENGTH_LONG).show()
-            return
-        }
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            data = Uri.parse("market://details?id=com.google.android.apps.healthdata")
-            setPackage("com.android.vending")
-        }
-        runCatching { startActivity(intent) }.onFailure {
-            Toast.makeText(this, R.string.health_sync_unavailable, Toast.LENGTH_LONG).show()
         }
     }
 }

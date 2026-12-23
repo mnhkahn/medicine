@@ -34,7 +34,7 @@ class HealthSyncManager(context: Context) {
     }
 
     private fun enqueue(exerciseUuid: String) {
-        listOf(HealthProviderId.HEALTH_CONNECT, HealthProviderId.XIAOMI)
+        listOf(HealthProviderId.HEALTH_CONNECT)
             .filter { settings.isEnabled(it) }
             .forEach { provider ->
                 database.healthSyncTaskDao().insertIgnore(
